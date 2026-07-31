@@ -7,6 +7,10 @@ must delegate future business behavior to framework-independent packages under `
 The installable pure-Python domain model lives in
 `packages/domain/src/enterprise_knowledge_domain` and must remain free of framework, persistence,
 or provider dependencies.
+Application-facing repository ports live in `packages/application`; SQLAlchemy models, mappings,
+repositories, and unit-of-work implementations live in `packages/persistence`. ORM objects and raw
+sessions must not cross that boundary. Every tenant-owned query requires an explicit tenant UUID,
+and schema changes are applied only through Alembic.
 The Next.js app is in `apps/web`, workers belong in `workers`, and local services live under
 `infra/docker`. Keep tests grouped by intent in `tests/unit`, `tests/integration`,
 `tests/security`, and `tests/evals`. Never import FastAPI into domain code or provider SDKs
@@ -19,7 +23,7 @@ and `npm run dev --prefix apps/web` for the frontend. `make infra-up` starts Pos
 Redis, OpenSearch, and MinIO; `make infra-down` stops them.
 
 Before review, run `make format-check`, `make lint`, `make typecheck`, `make test-unit`,
-`make web-check`, and `make compose-config`. Use `make format` to apply formatting. Python is
+`make test-integration`, `make web-check`, and `make compose-config`. Use `make format` to apply formatting. Python is
 3.12, managed by `uv`, formatted and linted by Ruff, and checked with strict mypy. TypeScript is
 strict and checked with ESLint and Prettier.
 

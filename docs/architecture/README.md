@@ -17,5 +17,8 @@ explicit inputs rather than mutable globals. PostgreSQL/pgvector, Redis, OpenSea
 are available locally but are not application dependencies until an owned use case integrates
 them. See [ADR 0001](../adr/0001-modular-monolith.md).
 
+The first PostgreSQL adapter and its tenant/transaction boundaries are described in
+[persistence.md](persistence.md) and [ADR 0003](../adr/0003-separate-domain-and-persistence-models.md).
+
 The core business vocabulary is an installable pure-Python package. See the
 [domain model](domain-model.md) and [ADR 0002](../adr/0002-framework-independent-domain.md).

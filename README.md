@@ -11,6 +11,8 @@ and authentication behavior are intentionally not implemented yet.
 - `apps/web/`: Next.js App Router application.
 - `workers/`: future asynchronous worker entry points.
 - `packages/domain/`: installable, framework-independent core domain model.
+- `packages/application/`: framework-independent repository and unit-of-work ports.
+- `packages/persistence/`: async SQLAlchemy/PostgreSQL adapter and Alembic migrations.
 - `packages/`: additional reserved capability boundaries.
 - `infra/`: local Docker Compose plus reserved deployment directories.
 - `docs/`: architecture decisions, security notes, task records, and evaluation guidance.
@@ -64,6 +66,20 @@ make test-unit
 make web-check
 make compose-config
 ```
+
+## PostgreSQL persistence
+
+The application does not create or migrate tables at startup. After configuring the placeholder
+database URLs in the ignored `.env`, run:
+
+```bash
+make infra-up
+make db-upgrade
+make test-integration
+```
+
+Migration operations and safeguards are documented in
+[docs/runbooks/database-migrations.md](docs/runbooks/database-migrations.md).
 
 Run `make format` to apply supported formatters and `uv run pre-commit install` to enable local
 commit hooks.

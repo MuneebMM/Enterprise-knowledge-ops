@@ -31,7 +31,7 @@ jobs:
       - name: Lint
         run: uv run ruff check .
       - name: Type check
-        run: uv run mypy apps/api/src packages/domain/src tests
+        run: uv run mypy apps/api/src packages tests
       - name: Unit tests
         run: uv run pytest tests/unit --cov --cov-report=term-missing --cov-report=xml
 
@@ -68,3 +68,50 @@ jobs:
         run: cp .env.example .env
       - name: Validate Docker Compose configuration
         run: make compose-config
+
+  postgres-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg16
+        env:
+          POSTGRES_DB: knowledge_ops
+          POSTGRES_USER: knowledge_ops_ci
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U knowledge_ops_ci -d knowledge_ops"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      EKO_DATABASE_URL: postgresql+psycopg://knowledge_ops_ci:ci-only-password@localhost:5432/knowledge_ops
+      EKO_TEST_DATABASE_URL: postgresql+psycopg://knowledge_ops_ci:ci-only-password@localhost:5432/knowledge_ops_test
+      EKO_TEST_ADMIN_DATABASE_URL: postgresql+psycopg://knowledge_ops_ci:ci-only-password@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.8.4"
+          enable-cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Synchronize locked dependencies
+        run: uv sync --all-packages --frozen
+      - name: Create isolated test database
+        run: >-
+          uv run python -c 'import os; import psycopg; from psycopg import sql;
+          connection = psycopg.connect(os.environ["EKO_TEST_ADMIN_DATABASE_URL"].replace("postgresql+psycopg://", "postgresql://", 1), autocommit=True);
+          connection.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier("knowledge_ops_test")));
+          connection.close()'
+      - name: Apply migrations
+        run: EKO_DATABASE_URL="$EKO_TEST_DATABASE_URL" uv run alembic upgrade head
+      - name: Run PostgreSQL integration tests
+        run: timeout 10m uv run pytest tests/integration -m integration --cov=enterprise_knowledge_persistence --cov-report=term-missing --cov-fail-under=0
+      - name: Verify initial downgrade
+        run: EKO_DATABASE_URL="$EKO_TEST_DATABASE_URL" uv run alembic downgrade base
+      - name: Verify re-upgrade
+        run: EKO_DATABASE_URL="$EKO_TEST_DATABASE_URL" uv run alembic upgrade head
