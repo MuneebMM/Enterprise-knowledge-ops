@@ -1,5 +1,15 @@
-# Domain
+# Domain package
 
-Reserved for framework-independent enterprise knowledge entities, value objects, and policies.
-It must not import FastAPI, persistence implementations, queue clients, or provider SDKs.
+`enterprise_knowledge_domain` contains the framework-independent business entities, value
+objects, lifecycle states, and invariants for Enterprise Knowledge Operations. It uses only the
+Python standard library and has no persistence, web-framework, orchestration, or provider SDK
+dependencies.
 
+The package is installed through the root uv workspace:
+
+```python
+from enterprise_knowledge_domain import Tenant, TenantStatus
+```
+
+Transport schemas, repositories, authorization evaluation, retrieval, and agent execution
+belong outside this package.

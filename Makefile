@@ -20,7 +20,7 @@ lint:
 	npm run lint --prefix apps/web
 
 typecheck:
-	uv run mypy apps/api/src tests
+	uv run mypy apps/api/src packages/domain/src tests
 	npm run typecheck --prefix apps/web
 
 test-unit:
@@ -44,4 +44,3 @@ infra-down:
 	docker compose --env-file .env -f infra/docker/compose.yml down
 
 check: format-check lint typecheck test-unit web-check compose-config
-

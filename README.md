@@ -10,13 +10,16 @@ and authentication behavior are intentionally not implemented yet.
 - `apps/api/`: installable FastAPI application.
 - `apps/web/`: Next.js App Router application.
 - `workers/`: future asynchronous worker entry points.
-- `packages/`: framework-independent domain and capability boundaries.
+- `packages/domain/`: installable, framework-independent core domain model.
+- `packages/`: additional reserved capability boundaries.
 - `infra/`: local Docker Compose plus reserved deployment directories.
 - `docs/`: architecture decisions, security notes, task records, and evaluation guidance.
 - `evals/datasets/`: versioned synthetic or redacted evaluation datasets.
 - `tests/`: unit, integration, security, and evaluation suites.
 
 See [docs/architecture/README.md](docs/architecture/README.md) for dependency rules.
+The initial entity relationships and invariants are described in
+[docs/architecture/domain-model.md](docs/architecture/domain-model.md).
 
 ## Prerequisites
 

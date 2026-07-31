@@ -31,7 +31,7 @@ jobs:
       - name: Lint
         run: uv run ruff check .
       - name: Type check
-        run: uv run mypy apps/api/src tests
+        run: uv run mypy apps/api/src packages/domain/src tests
       - name: Unit tests
         run: uv run pytest tests/unit --cov --cov-report=term-missing --cov-report=xml
 

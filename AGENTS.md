@@ -4,6 +4,9 @@
 
 The installable FastAPI service lives in `apps/api/src/enterprise_knowledge_api`; its HTTP layer
 must delegate future business behavior to framework-independent packages under `packages/`.
+The installable pure-Python domain model lives in
+`packages/domain/src/enterprise_knowledge_domain` and must remain free of framework, persistence,
+or provider dependencies.
 The Next.js app is in `apps/web`, workers belong in `workers`, and local services live under
 `infra/docker`. Keep tests grouped by intent in `tests/unit`, `tests/integration`,
 `tests/security`, and `tests/evals`. Never import FastAPI into domain code or provider SDKs
@@ -39,4 +42,3 @@ Call out configuration, migration, tenancy, and security effects explicitly.
 Never commit `.env`, credentials, tokens, customer documents, production exports, or Terraform
 state. Use synthetic or redacted fixtures. Do not add fake authentication: security boundaries
 must either be real or explicitly deferred in an ADR or task record.
-
